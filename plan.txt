@@ -1,0 +1,85 @@
+Project Spec Q&A
+Question: Chess programs usually come with a book of standard opening move sequences, which
+list accepted opening moves and responses to opponents’ moves, for the first dozen or so moves
+of the game. Although you are not required to support this, discuss how you would implement a
+book of standard openings if required.
+A separate data file would contain opening move sequences. Each sequence would contain a
+series of moves, represented by their starting and ending coordinates. The Game class would
+track the moves made so far and compare them against the stored opening sequences. For a
+computer player, if the current sequence matches a known opening, the program would select
+one of the corresponding next moves from the opening book instead of using the computer's
+usual move-selection algorithm.
+Question: How would you implement a feature that would allow a player to undo his/her last
+move? What about an unlimited number of undos?
+The Game class would store each completed move in a linked list of moves, with the most recent
+move at the head. Each move in the linked list would have the starting and ending positions, any
+pieces that were captured and the previous states needed to reverse special moves such as
+castling, en passant, and pawn promotion. When a player needs to undo, Game::undoMove()
+retrieves the most recent move and restores the previous pieces and state and reset the turn to the
+player who made the move. Then the move would be removed from the linked list. For unlimited
+undos, we would retain the entire linked list of moves instead of only the most recent move.
+Each undo would remove and reverse the move at the head, allowing for repeated undos until the
+board returns to its original position.
+Question: Variations on chess abound. For example, four-handed chess is a variant that is played
+by four players (search for it!). Outline the changes that would be necessary to make your
+program into a four-handed chess game.
+First, the Board class would need to support a cross shaped board instead of the 8x8 grid. The
+Piece class would also need to support four different colours and the Pawn class would need to
+support different forward directions for each player. Game class would need to have 4 Player
+objects and rotate turns among them. We would also need to update isInCheck() and
+isCheckmate() and isStalemate() to consider attacks from multiple opponents. We would
+implement rules for eliminating players and determining the winner. Finally, displayBoard()
+would need to display the new board and distinguish between all 4 players. The scoring system
+and input commands would also need support for more players.
+
+Project Breakdown
+Wednesday Nov 18
+-​ Shabir will do:
+-​ Folder Structure, creation of all files
+-​ Sam will do:
+-​ Implementation of Game Class (with only the function prototype) + Tile Class
+implementation (only partial)
+-​ Yuvraj will do:
+-​ Implement the Game Class Big 5 and displayBoard() + Testing creation of new
+Board with the tiles/pieces in default position
+Sunday Nov 22
+-​ Shabir will do:
+-​ Game move() functionality
+-​ Implement Tile Class
+-​ Help Oreoluwa with the implementation of the Piece class
+-​ Sam will do:
+-​ Implement the Player Class
+-​ Implement Piece Sub Classes (King, Queen, Pawn, etc. Need to be tedious and
+careful when it comes to the implementation of the validateMove for subclasses)
+-​ Yuvraj will do:
+-​ Tests Human to Human Gameplay
+-​ Implement the MoveHistory Class, end game from Game Class and Score
+Tracking (Important Note: Ensure to do thorough testing for both)
+Wednesday Nov 25
+-​ Shabir will do:
+-​ Implement the Level 1-2 Computer Implementation
+-​ Sam will do:
+-​ Implement the Level 3-4 Computer Implementation
+-​ Yuvraj will do:
+-​ Test the Computer v.s. Computer and Human v.s. Computer Game (End to End)
+and documents bugs and issues back to Sam and Shabir
+Friday Nov 27 - Sunday Nov 29
+-​ All Implementation should be complete.
+
+-​ By Saturday 11:59pm: Must ensure that everything is ready and works for the demo
+-​ Shabir:
+-​ Tests Moves Edge Cases (E.g. En Passant, Clashing, Pawn Promotion, etc)
+-​ Tests level 1-2 Computer Functionality (Ensure that the computer level 1 and 2
+opponents make moves as expected)
+-​ Oreoluwa:
+-​ Tests End Edge Cases (Resigning, Stalemate, Checkmate, Ties, etc)
+-​ Tests level 3-4 Computer Functionality (Ensure that the computer level 1 and 2
+opponents make moves as expected)
+-​ Yuvraj:
+-​ Testing Validation of Moves + Winner Trigger (Ensure that any move with any
+pieces during and point in the game won’t break validation and also test that the
+winner method in game functionality works)
+Monday Nov 30 - Tuesday Dec 1
+-​ Practicing of Pitch and Demo
+
+
