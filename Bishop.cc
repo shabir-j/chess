@@ -1,5 +1,6 @@
 #include "Bishop.h"
 #include "Board.h"
+#include <cstdlib>
 
 Bishop::Bishop(bool white): Piece{white} {}
 
@@ -25,7 +26,7 @@ bool Bishop::canAttack(const Board &board, int startX, int startY, int endX, int
     int xdist = endX - startX;
     int ydist = endY - startY;
 
-    if (xdist * xdist != ydist * ydist) {
+    if (abs(xdist) != abs(ydist)) {
         return false;
     }
 

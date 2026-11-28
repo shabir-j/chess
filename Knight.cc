@@ -1,5 +1,6 @@
 #include "Knight.h"
 #include "Board.h"
+#include <cstdlib>
 
 Knight::Knight(bool white): Piece{white} {}
 
@@ -21,7 +22,7 @@ bool Knight::canAttack(const Board &board, int startX, int startY, int endX, int
     int ydist = endY - startY;
 
     // knight moves 2 squares in one direction and 1 in the other
-    return ((xdist == 2 || xdist == -2) && (ydist == 1 || ydist == -1)) || ((xdist == 1 || xdist == -1) && (ydist == 2 || ydist == -2));
+    return (abs(xdist) == 2 && abs(ydist) == 1) || (abs(xdist) == 1 && abs(ydist) == 2);
 }
 
 char Knight::getSymbol() const {

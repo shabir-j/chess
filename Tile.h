@@ -1,25 +1,28 @@
 #ifndef TILE_H
 #define TILE_H
+#include <memory>
 
 class Piece;
 
 class Tile {
     int x;
     int y;
-    Piece *piece;
+    std::unique_ptr<Piece> piece;
 
-public:
+   public:
     Tile();
-    Tile(int x, int y);
+    ~Tile();
+
+    void setPosition(int x, int y);
 
     int getPositionX() const;
     int getPositionY() const;
     bool getColour() const;
 
     bool hasPiece() const;
-    Piece *getPiece() const;
-    void setPiece(Piece *p);
-    Piece *removePiece();
+    Piece* getPiece() const;
+    void setPiece(std::unique_ptr<Piece> p);
+    std::unique_ptr<Piece> removePiece();
 };
 
 #endif

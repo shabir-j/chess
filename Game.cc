@@ -1,42 +1,55 @@
 #include "Game.h"
-#include <iostream>
-#include <utility>
-#include "Computer.h"
 #include "Human.h"
 using namespace std;
 
-Game::Game() { board.setup(); }
-
-Board& Game::getBoard() { return board; }
-
-bool Game::isActive() const { return active; }
-
-bool Game::isWhiteTurn() const { return whiteTurn; }
-
-// create the requested player type
-// return nullptr for invalid input
-static unique_ptr<Player> makePlayer(const string& type, bool white) {
-    if (type == "human") {
-        return unique_ptr<Player>(new Human{white});
-    }
-
-    // check if the input is computer1, computer2, computer3, or computer4
-    if (type.size() == 9 && type.substr(0, 8) == "computer" && type[8] >= '1' && type[8] <= '4') {
-        return unique_ptr<Player>(new Computer{white, type[8] - '0'});  // -'0' turns char to int
-    }
-    return nullptr;
+Game::Game() {
+    board.setup();
 }
 
+Board& Game::getBoard() {
+    return board;
+}
+
+bool Game::isActive() const {
+    return active;
+}
+
+bool Game::isWhiteTurn() const {
+    return whiteTurn;
+}
+
+bool Game::isCheckmate() const {
+    return checkmate;
+}
+
+bool Game::isStalemate() const {
+    return stalemate;
+}
+
+bool Game::hasResigned() const {
+    return resigned;
+}
+
+bool Game::didWhiteWin() const {
+    return winnerWhite;
+}
+
+double Game::getWhiteScore() const {
+    return whiteScore;
+}
+
+double Game::getBlackScore() const {
+    return blackScore;
+}
+
+// start a new game
 bool Game::start(const string& whiteType, const string& blackType) {
-    // cant start a game if one is alr active
     if (active) {
         return false;
     }
 
-    unique_ptr<Player> white = makePlayer(whiteType, true);
-    unique_ptr<Player> black = makePlayer(blackType, false);
-
-    if (!white || !black) {
+    // human vs human for now
+    if (whiteType != "human" || blackType != "human") {
         return false;
     }
 
@@ -44,126 +57,125 @@ bool Game::start(const string& whiteType, const string& blackType) {
         board.setup();
         whiteTurn = true;
     } else if (!board.validSetup()) {
-        // custom board must be valid
         return false;
     }
 
-    // transfer ownership of the players to the game
-    whitePlayer = move(white);
-    blackPlayer = move(black);
+    whitePlayer = make_unique<Human>(true);
+    blackPlayer = make_unique<Human>(false);
+
     active = true;
     customSetup = false;
-    board.displayBoard();
+
+    checkmate = false;
+    stalemate = false;
+    resigned = false;
+    winnerWhite = false;
+
+    if (board.getLegalMoves(whiteTurn).empty()) {
+    if (board.isInCheck(whiteTurn)) {
+        checkmate = true;
+        finish(false, !whiteTurn);
+    } else {
+        stalemate = true;
+        finish(true, false);
+    }
+}
     return true;
 }
 
-void Game::finish(bool draw, bool winnerWhite) {
+// end the game and update scores
+void Game::finish(bool draw, bool whiteWon) {
     active = false;
+    winnerWhite = whiteWon;
+
     if (draw) {
         whiteScore += 0.5;
         blackScore += 0.5;
-    } else if (winnerWhite) {
+    } else if (whiteWon) {
         whiteScore += 1;
     } else {
         blackScore += 1;
     }
 }
 
-// runs after successful move
+// runs after a successful move
 void Game::afterMove() {
-    board.displayBoard();
-    whiteTurn = !whiteTurn;  // switch turns
+    whiteTurn = !whiteTurn;
 
-    // check whether next player is in check and find their legal moves
+    // check whether the next player has legal moves
     bool check = board.isInCheck(whiteTurn);
     vector<Move> moves = board.getLegalMoves(whiteTurn);
 
     if (moves.empty()) {
         if (check) {
-            cout << "Checkmate! " << (whiteTurn ? "Black" : "White") << " wins!" << endl;
-            finish(false, !whiteTurn);  // player who just moved is the winner
+            checkmate = true;
+            finish(false, !whiteTurn);
         } else {
-            cout << "Stalemate!" << endl;
+            stalemate = true;
             finish(true, false);
         }
-    } else if (check) {
-        cout << (whiteTurn ? "White" : "Black") << " is in check." << endl;
     }
 }
 
-// handle move entered by human
+// handle a human move
 bool Game::makeMove(const Move& move) {
     if (!active) {
         return false;
     }
-    // get player whose turn it is
+
     Player* player = whiteTurn ? whitePlayer.get() : blackPlayer.get();
 
     if (player->isComputer()) {
         return false;
     }
-    // board checks whether move is legal
+
     if (!board.movePiece(move, whiteTurn)) {
         return false;
     }
+
     afterMove();
     return true;
 }
 
+// computer moves will be added later
 bool Game::moveComputer() {
-    // same as makeMove mostly
-    if (!active) {
-        return false;
-    }
-    Player* player = whiteTurn ? whitePlayer.get() : blackPlayer.get();
-    if (!player->isComputer()) {
-        return false;
-    }
-
-    // ask computer to choose a move
-    Move move = player->chooseMove(board);
-
-    if (!board.movePiece(move, whiteTurn)) {
-        return false;
-    }
-    afterMove();
-    return true;
+    return false;
 }
 
+// current player resigns
 bool Game::resign() {
     if (!active) {
         return false;
     }
 
-    // current player resigns so opponent wins
-    cout << (whiteTurn ? "Black" : "White") << " wins!" << endl;
+    resigned = true;
     finish(false, !whiteTurn);
+
     return true;
 }
 
-// clear the board so the user can create a custom setup
+// clear the board for custom setup
 void Game::beginSetup() {
     board.clearBoard();
     whiteTurn = true;
     customSetup = false;
+    checkmate = false;
+    stalemate = false;
+    resigned = false;
+    winnerWhite = false;
 }
 
-// choose which colour moves first in the custom setup
+// choose which colour moves first
 void Game::setSetupTurn(bool white) {
     whiteTurn = white;
 }
 
-// check that the custom setup is valid before using it
+// check whether the custom setup is valid
 bool Game::endSetup() {
     if (!board.validSetup()) {
         return false;
     }
+
     customSetup = true;
     return true;
-}
-
-void Game::printScores() const {
-    cout << "Final Score:" << endl;
-    cout << "White: " << whiteScore << endl;
-    cout << "Black: " << blackScore << endl;
 }
