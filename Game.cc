@@ -72,14 +72,14 @@ bool Game::start(const string& whiteType, const string& blackType) {
     winnerWhite = false;
 
     if (board.getLegalMoves(whiteTurn).empty()) {
-    if (board.isInCheck(whiteTurn)) {
-        checkmate = true;
-        finish(false, !whiteTurn);
-    } else {
-        stalemate = true;
-        finish(true, false);
+        if (board.isInCheck(whiteTurn)) {
+            checkmate = true;
+            finish(false, !whiteTurn);
+        } else {
+            stalemate = true;
+            finish(true, false);
+        }
     }
-}
     return true;
 }
 
