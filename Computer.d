@@ -1,1 +1,0 @@
-Computer.o: Computer.cc

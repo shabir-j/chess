@@ -15,6 +15,10 @@ void Computer::setLevel(int level) {
     this->level = level;
 }
 
+bool Computer::isComputer() const {
+    return true;
+}
+
 Move Computer::chooseMove(Board &board) {
     Move nextMove;
     bool white = getColour();
@@ -22,5 +26,7 @@ Move Computer::chooseMove(Board &board) {
         nextMove = levelOneMove(board, white); 
     }else if (level == 2){
         nextMove = levelTwoMove(board, white);
+    }else if (level == 3){
+        nextMove = levelThreeMove(board, white);
     }
 }

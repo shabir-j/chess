@@ -1,6 +1,7 @@
 #ifndef COMPUTER_UTIL_H
 #define COMPUTER_UTIL_H
 #include "Move.h"
+#include "Board.h"
 #include <iostream>
 #include <vector>
 
