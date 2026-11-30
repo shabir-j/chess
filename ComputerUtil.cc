@@ -1,11 +1,15 @@
-#include "ComputerUtil.h";
+#include "ComputerUtil.h"
 #include <utility>
-#include "Board.h";
+#include "Board.h"
 #include "Piece.h"
 #include "Tile.h"
 #include "Move.h"
 #include <iostream>
 #include <random>
+#include <cctype>
+#include <cstdlib>
+#include <limits>
+#include <vector>
 using namespace std;
 
 // returns the piece value for each piece 
@@ -33,8 +37,8 @@ Move bestAttackMove(const Board &board, const std::vector<Move> &moves, bool whi
 
     vector<pair<int, int>> attackedPieces;
 
-    for (int y = 0; y < 8; y++) {
-        for (int x = 0; x < 8; x++) {
+    for (int y = 0; y < 8; ++y) {
+        for (int x = 0; x < 8; ++x) {
             Piece* piece = board.getTile(x, y).getPiece();
 
             if (piece != nullptr && piece->getColour() == white &&
@@ -83,7 +87,7 @@ Move bestAttackMove(const Board &board, const std::vector<Move> &moves, bool whi
 
     int bestIndex = 0;
 
-    for (int i = 1; i < moveScores.size(); i++) {
+    for (int i = 1; i < moveScores.size(); ++i) {
         if (moveScores[i] > moveScores[bestIndex]) {
             bestIndex = i;
         }
@@ -104,8 +108,8 @@ Move bestBalancedMove(const Board &board, const std::vector<Move> &moves, bool w
 
     vector<pair<int, int>> attackedPieces;
 
-    for (int y = 0; y < 8; y++) {
-        for (int x = 0; x < 8; x++) {
+    for (int y = 0; y < 8; ++y) {
+        for (int x = 0; x < 8; ++x) {
             Piece* piece = board.getTile(x, y).getPiece();
 
             if (piece != nullptr && piece->getColour() == white &&
@@ -178,7 +182,7 @@ Move bestBalancedMove(const Board &board, const std::vector<Move> &moves, bool w
 
     int bestIndex = 0;
 
-    for (int i = 1; i < moveScores.size(); i++) {
+    for (int i = 1; i < moveScores.size(); ++i) {
         if (moveScores[i] > moveScores[bestIndex]) {
             bestIndex = i;
         }
