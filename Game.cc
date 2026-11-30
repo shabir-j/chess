@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Human.h"
+#include "Computer.h"
 using namespace std;
 
 Game::Game() {
@@ -42,17 +43,21 @@ double Game::getBlackScore() const {
     return blackScore;
 }
 
-// start a new game
 bool Game::start(const string& whiteType, const string& blackType) {
     if (active) {
         return false;
     }
 
-    // human vs human for now
-    if (whiteType != "human" || blackType != "human") {
+    // check player types
+    if (whiteType != "human" && whiteType != "computer1" && whiteType != "computer2" && whiteType != "computer3" && whiteType != "computer4") {
         return false;
     }
 
+    if (blackType != "human" && blackType != "computer1" && blackType != "computer2" && blackType != "computer3" && blackType != "computer4") {
+        return false;
+    }
+
+    // set up the board
     if (!customSetup) {
         board.setup();
         whiteTurn = true;
@@ -60,8 +65,21 @@ bool Game::start(const string& whiteType, const string& blackType) {
         return false;
     }
 
-    whitePlayer = make_unique<Human>(true);
-    blackPlayer = make_unique<Human>(false);
+    // create the white player
+    if (whiteType == "human") {
+        whitePlayer = make_unique<Human>(true);
+    } else {
+        int level = whiteType[8] - '0';
+        whitePlayer = make_unique<Computer>(true, level);
+    }
+
+    // create the black player
+    if (blackType == "human") {
+        blackPlayer = make_unique<Human>(false);
+    } else {
+        int level = blackType[8] - '0';
+        blackPlayer = make_unique<Computer>(false, level);
+    }
 
     active = true;
     customSetup = false;
@@ -80,6 +98,7 @@ bool Game::start(const string& whiteType, const string& blackType) {
             finish(true, false);
         }
     }
+
     return true;
 }
 
@@ -138,9 +157,37 @@ bool Game::makeMove(const Move& move) {
 }
 
 // computer moves will be added later
+
 bool Game::moveComputer() {
-    return false;
+    if (!active) {
+        return false;
+    }
+
+    Player* player;
+
+    if (whiteTurn) {
+        player = whitePlayer.get();
+    } else {
+        player = blackPlayer.get();
+    }
+
+    // make sure it is a computer's turn
+    if (!player->isComputer()) {
+        return false;
+    }
+
+    // ask the computer to choose a move
+    Move move = player->chooseMove(board);
+
+    // make the chosen move
+    if (!board.movePiece(move, whiteTurn)) {
+        return false;
+    }
+
+    afterMove();
+    return true;
 }
+
 
 // current player resigns
 bool Game::resign() {
