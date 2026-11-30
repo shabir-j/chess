@@ -3,11 +3,12 @@
 #include <iostream>
 #include <memory>
 #include <vector>
+#include <array>
 #include "Move.h"
 #include "Tile.h"
 
 class Board {
-    Tile tiles[8][8];
+    std::array<std::array<Tile, 8>, 8> tiles;
     int epX = -1, epY = -1;
 
     bool inBounds(int x, int y) const;
@@ -28,6 +29,7 @@ public:
     bool validSetup() const;
     bool isAttacked(int x, int y, bool byWhite) const;
     bool isInCheck(bool white) const;
+    bool givesCheck(const Move& move, bool white);
     bool isLegalMove(const Move& move, bool white);
     bool movePiece(const Move& move, bool white);
     std::vector<Move> getLegalMoves(bool white);

@@ -1,5 +1,6 @@
 #ifndef PIECE_H
 #define PIECE_H
+#include <memory>
 
 class Board;
 
@@ -15,6 +16,9 @@ public:
     bool getColour() const;
     bool hasMoved() const;
     void setMoved(bool moved);
+
+    // retun a unique_ptr of our piece
+    virtual std::unique_ptr<Piece> clone() const = 0;
 
     // check if a move follows the piece's movement rules
     virtual bool validateMove(const Board &board, int startX, int startY, int endX, int endY) const = 0;

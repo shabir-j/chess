@@ -5,6 +5,10 @@ using namespace std;
 
 Pawn::Pawn(bool white) : Piece{white} {}
 
+std::unique_ptr<Piece> Pawn::clone() const {
+    return std::make_unique<Pawn>(*this);
+}
+
 bool Pawn::validateMove(const Board& board, int startX, int startY, int endX, int endY) const {
     // pawns move forward but attack diagonally
     

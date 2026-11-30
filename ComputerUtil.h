@@ -11,4 +11,6 @@ Move levelOneMove(Board &board, bool white);
 
 Move levelTwoMove(Board &board, bool white);
 
+Move levelThreeMove(Board &board, bool white);
+
 #endif

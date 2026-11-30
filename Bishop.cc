@@ -4,6 +4,10 @@
 
 Bishop::Bishop(bool white): Piece{white} {}
 
+std::unique_ptr<Piece> Bishop::clone() const {
+    return std::make_unique<Bishop>(*this);
+}
+
 bool Bishop::validateMove(const Board &board, int startX, int startY, int endX, int endY) const {
     return canAttack(board, startX, startY, endX, endY); // movement and attack are same for bishop
 }

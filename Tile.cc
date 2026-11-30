@@ -5,6 +5,21 @@ using namespace std;
 
 Tile::Tile(): x{0}, y{0}, piece{nullptr} {}
 
+Tile::Tile(const Tile& other) : 
+    x(other.x),
+    y(other.y),
+    piece(other.piece ? other.piece->clone() : nullptr)
+{}
+
+Tile& Tile::operator=(const Tile& other) {
+    if (this != &other) {
+        this->x = other.x;
+        this->y = other.y;
+        this->piece = other.piece ? other.piece->clone() : nullptr;
+    }
+    return *this;
+}
+
 Tile::~Tile() {}
 
 void Tile::setPosition(int x, int y) {

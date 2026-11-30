@@ -178,6 +178,10 @@ bool Board::isInCheck(bool white) const {
     return true;
 }
 
+bool Board::givesCheck(const Move& move, bool white) {
+    return !kingSafeAfter(move, !white);
+}
+
 bool Board::validSetup() const {
     int whiteKings = 0;
     int blackKings = 0;

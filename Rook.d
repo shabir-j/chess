@@ -1,0 +1,1 @@
+Rook.o: Rook.cc Rook.h Piece.h Board.h Move.h Tile.h
