@@ -6,6 +6,8 @@ class Computer : public Player {
 public:
     Computer(bool white, int level);
     bool isComputer() const override;
+    int getLevel() const;
+    void setLevel(int level);
     Move chooseMove(Board &board) override;
 };
 #endif
