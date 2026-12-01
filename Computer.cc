@@ -23,4 +23,10 @@ Move Computer::chooseMove(Board &board) {
     }else if (level == 2){
         nextMove = levelTwoMove(board, white);
     }
+    else if (level == 3){
+        nextMove = levelThreeMove(board, white);
+    }
+    else if (level == 4){
+        nextMove = levelFourMove(board, white);
+    }
 }
