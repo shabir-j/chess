@@ -1,6 +1,7 @@
 #include "Board.h"
 #include <cctype>
 #include <cstdlib>
+#include <iomanip>
 #include <memory>
 #include <string>
 #include <utility>
@@ -118,25 +119,28 @@ void Board::setup() {
 
 ostream& operator<<(ostream& out, const Board& board) {
     for (int y = 7; y >= 0; --y) {
-        out << y + 1 << " ";
+        out << "    +---+---+---+---+---+---+---+---+\n";
+        out << "  " << y + 1 << " |";
 
-        for (int x = 0; x < 8; ++x) {
+        for (int x = 0; x <= 7; ++x) {
             const Tile& tile = board.getTile(x, y);
+            char symbol = ' ';
 
             if (tile.hasPiece()) {
-                out << tile.getPiece()->getSymbol();
+                symbol = tile.getPiece()->getSymbol();
             } else if (tile.getColour()) {
-                out << '_';
-            } else {
-                out << ' ';
+                symbol = '_';
             }
+
+            out << setw(2) << symbol << " |";  // align pieces with each square
         }
 
-        out << endl;
+        out << "\n";
     }
 
-    out << endl
-        << "  abcdefgh" << endl;
+    out << "    +---+---+---+---+---+---+---+---+\n";
+    out << "      a   b   c   d   e   f   g   h\n";
+
     return out;
 }
 
