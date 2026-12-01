@@ -202,6 +202,14 @@ int main(){
         }
         else if (command == "move"){
             moveCommand(game, iss);
+        } 
+        else if (command == "undo") {
+            if (!game.undoMove()) {
+                cout << "No moves to undo.\n";
+                continue;
+            }
+            cout << game.getBoard();
+            gameStatus(game);
         }
         else if (command == "resign"){
             // Ensure that a game is active first before resigning
