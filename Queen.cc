@@ -1,8 +1,13 @@
 #include "Queen.h"
 #include "Board.h"
 #include <cstdlib>
+#include <memory>
 
 Queen::Queen(bool white) : Piece{white} {}
+
+std::unique_ptr<Piece> Queen::clone() const {
+    return std::make_unique<Queen>(*this);
+}
 
 bool Queen::validateMove(const Board& board, int startX, int startY, int endX, int endY) const {
     return canAttack(board, startX, startY, endX, endY);  // movement and attack are same for queen

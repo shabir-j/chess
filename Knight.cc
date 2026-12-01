@@ -4,6 +4,10 @@
 
 Knight::Knight(bool white): Piece{white} {}
 
+std::unique_ptr<Piece> Knight::clone() const {
+    return std::make_unique<Knight>(*this);
+}
+
 bool Knight::validateMove(const Board &board, int startX, int startY, int endX, int endY) const {
     return canAttack(board, startX, startY, endX, endY); // movement and attack are same for knight
 }

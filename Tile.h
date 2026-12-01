@@ -11,6 +11,8 @@ class Tile {
 
    public:
     Tile();
+    Tile(const Tile& other);
+    Tile& operator=(const Tile& other);
     ~Tile();
 
     void setPosition(int x, int y);

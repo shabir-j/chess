@@ -4,6 +4,10 @@
 
 Rook::Rook(bool white) : Piece{white} {}
 
+std::unique_ptr<Piece> Rook::clone() const {
+    return std::make_unique<Rook>(*this);
+}
+
 bool Rook::validateMove(const Board& board, int startX, int startY, int endX, int endY) const {
     return canAttack(board, startX, startY, endX, endY);  // movement and attack are same for rook
 }

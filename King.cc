@@ -5,6 +5,10 @@ using namespace std;
 
 King::King(bool white): Piece{white} {}
 
+std::unique_ptr<Piece> King::clone() const {
+    return std::make_unique<King>(*this);
+}
+
 bool King::validateMove(const Board& board, int startX, int startY, int endX, int endY) const {
     // castling is a special king move
     if (startY == endY && abs(endX - startX) == 2) {
