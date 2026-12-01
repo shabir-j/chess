@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "Human.h"
 #include "Computer.h"
+
 using namespace std;
 
 Game::Game() {
@@ -12,6 +13,29 @@ Board& Game::getBoard() {
 }
 const Board& Game::getBoard() const {
     return board;
+}
+
+void Game::saveHistory() {
+    history.emplace_back(board, whiteTurn, active, checkmate, stalemate, resigned, winnerWhite, whiteScore, blackScore);
+}
+bool Game::undoMove() {
+    if (history.empty()) {
+        return false;
+    }
+
+    const GameState& last = history.back();
+    board = last.previousBoard;
+    whiteTurn = last.previousWhiteTurn;
+    active = last.previousActive;
+    checkmate = last.previousCheckmate;
+    stalemate = last.previousStalemate;
+    resigned = last.previousResigned;
+    winnerWhite = last.previousWinnerWhite;
+    whiteScore = last.previousWhiteScore;
+    blackScore = last.previousBlackScore;
+
+    history.pop_back();
+    return true;
 }
 
 bool Game::isActive() const {
@@ -52,11 +76,11 @@ bool Game::start(const string& whiteType, const string& blackType) {
     }
 
     // check player types
-    if (whiteType != "human" && whiteType != "computer1" && whiteType != "computer2" && whiteType != "computer3" && whiteType != "computer4") {
+    if (whiteType != "human" && whiteType != "computer1" && whiteType != "computer2" && whiteType != "computer3") {
         return false;
     }
 
-    if (blackType != "human" && blackType != "computer1" && blackType != "computer2" && blackType != "computer3" && blackType != "computer4") {
+    if (blackType != "human" && blackType != "computer1" && blackType != "computer2" && blackType != "computer3") {
         return false;
     }
 
@@ -84,6 +108,7 @@ bool Game::start(const string& whiteType, const string& blackType) {
         blackPlayer = make_unique<Computer>(false, level);
     }
 
+    history.clear();
     active = true;
     customSetup = false;
 
@@ -150,8 +175,9 @@ bool Game::makeMove(const Move& move) {
     if (player->isComputer()) {
         return false;
     }
-
+    saveHistory();
     if (!board.movePiece(move, whiteTurn)) {
+        undoMove();
         return false;
     }
 
@@ -181,7 +207,9 @@ bool Game::moveComputer() {
     Move move = player->chooseMove(board);
 
     // make the chosen move
+    saveHistory();
     if (!board.movePiece(move, whiteTurn)) {
+        undoMove();
         return false;
     }
 
@@ -196,6 +224,7 @@ bool Game::resign() {
         return false;
     }
 
+    saveHistory();
     resigned = true;
     finish(false, !whiteTurn);
 
@@ -204,6 +233,7 @@ bool Game::resign() {
 
 // clear the board for custom setup
 void Game::beginSetup() {
+    history.clear();
     board.clearBoard();
     whiteTurn = true;
     customSetup = false;

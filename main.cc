@@ -111,7 +111,7 @@ void gameStatus(const Game &game){
     } else if (game.hasResigned()) {
         cout << (game.didWhiteWin() ? "Black" : "White") << " resigns. " << (game.didWhiteWin() ? "White" : "Black") << " wins! \n";
     } else if (game.isActive() && game.getBoard().isInCheck(game.isWhiteTurn())) {
-    cout << (game.isWhiteTurn() ? "White" : "Black") << " is in check.\n";
+        cout << (game.isWhiteTurn() ? "White" : "Black") << " is in check.\n";
     }
 }
 
@@ -202,6 +202,14 @@ int main(){
         }
         else if (command == "move"){
             moveCommand(game, iss);
+        } 
+        else if (command == "undo") {
+            if (!game.undoMove()) {
+                cout << "No moves to undo.\n";
+                continue;
+            }
+            cout << game.getBoard();
+            gameStatus(game);
         }
         else if (command == "resign"){
             // Ensure that a game is active first before resigning
