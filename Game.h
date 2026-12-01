@@ -4,6 +4,7 @@
 #include "Player.h"
 #include <memory>
 #include <string>
+#include <vector>
 
 class Game {
     Board board;
@@ -18,8 +19,8 @@ class Game {
     bool resigned = false;
     bool winnerWhite = false;
 
-    // linked list of positions before each completed action
-    struct HistoryNode {
+    // positions before each completed action
+    struct GameState {
         Board previousBoard;
         bool previousWhiteTurn;
         bool previousActive;
@@ -29,16 +30,15 @@ class Game {
         bool previousWinnerWhite;
         double previousWhiteScore;
         double previousBlackScore;
-        std::unique_ptr<HistoryNode> next;
 
-        HistoryNode(const Board& board, bool turn, bool active, bool checkmate, bool stalemate, bool resigned, 
+        GameState(const Board& board, bool turn, bool active, bool checkmate, bool stalemate, bool resigned, 
             bool winnerWhite, double whiteScore, double blackScore)
             : previousBoard{board}, previousWhiteTurn{turn}, previousActive{active}, previousCheckmate{checkmate},
               previousStalemate{stalemate}, previousResigned{resigned}, previousWinnerWhite{winnerWhite},
               previousWhiteScore{whiteScore}, previousBlackScore{blackScore} {}
     };
     
-    std::unique_ptr<HistoryNode> history;
+    std::vector<GameState> history;
     void saveHistory();
 
     void finish(bool draw, bool winnerWhite);
