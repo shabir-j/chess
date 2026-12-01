@@ -110,6 +110,8 @@ void gameStatus(const Game &game){
         cout << "Stalemate! Draw game \n";
     } else if (game.hasResigned()) {
         cout << (game.didWhiteWin() ? "Black" : "White") << " resigns. " << (game.didWhiteWin() ? "White" : "Black") << " wins! \n";
+    } else if (game.isActive() && game.getBoard().isInCheck(game.isWhiteTurn())) {
+    cout << (game.isWhiteTurn() ? "White" : "Black") << " is in check.\n";
     }
 }
 
@@ -223,7 +225,7 @@ int main(){
     }
 
     // Output final score after game ends
-    cout << "Final Score \n" << "White : " << game.getWhiteScore() << "\n" << "Black :" << game.getBlackScore() << "\n";
+    cout << "Final Score: \n" << "White: " << game.getWhiteScore() << "\n" << "Black: " << game.getBlackScore() << "\n";
 
     return 0;
 }

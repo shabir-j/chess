@@ -179,7 +179,13 @@ bool Board::isInCheck(bool white) const {
 }
 
 bool Board::givesCheck(const Move& move, bool white) {
-    return !kingSafeAfter(move, !white);
+    Board copy = *this;
+
+    if (!copy.movePiece(move, white)) {
+        return false;
+    }
+
+    return copy.isInCheck(!white);
 }
 
 bool Board::validSetup() const {

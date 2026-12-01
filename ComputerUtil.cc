@@ -1,14 +1,11 @@
 #include "ComputerUtil.h"
-#include <utility>
 #include "Board.h"
 #include "Piece.h"
 #include "Tile.h"
 #include "Move.h"
-#include <iostream>
 #include <random>
 #include <cctype>
 #include <cstdlib>
-#include <limits>
 #include <vector>
 using namespace std;
 
@@ -24,173 +21,90 @@ int getPieceValue(char symbol) {
     }
 }
 
-
-Move bestAttackMove(const Board &board, const std::vector<Move> &moves, bool white) {
-    // Check if empty
+Move bestScoredMove(const Board& board, const vector<Move>& moves, bool white, bool balanced) {
     if (moves.empty()) {
-    return Move{};
+        return Move{};
     }
 
-    vector<Move> rankedMoves = moves;
-    vector<int> moveScores;
-    moveScores.reserve(rankedMoves.size());
+    Move bestMove = moves[0];
+    double bestScore = 0;
+    bool firstMove = true;
 
-    vector<pair<int, int>> attackedPieces;
+    // score every legal move
+    for (const Move& move : moves) {
+        double score = 0;
 
-    for (int y = 0; y < 8; ++y) {
-        for (int x = 0; x < 8; ++x) {
-            Piece* piece = board.getTile(x, y).getPiece();
-
-            if (piece != nullptr && piece->getColour() == white &&
-                board.isAttacked(x, y, !white)) {
-
-                attackedPieces.push_back({x, y});
-            }
-        }
-    }
-
-    for (const Move& move : rankedMoves) {
-        // Offensive scoring
-        Board sboard = board;
-        int score = 0;
-        Piece* capturedPiece = sboard.getTile(move.endX, move.endY).getPiece();
-
-        // Handle en passant
-        Piece* movingPiece = sboard.getTile(move.startX, move.startY).getPiece();
+        Piece* movingPiece = board.getTile(move.startX, move.startY).getPiece();
         if (movingPiece == nullptr) {
             continue;
         }
+        Piece* capturedPiece = board.getTile(move.endX, move.endY).getPiece();
 
         char movingSymbol = toupper(movingPiece->getSymbol());
-        if (toupper(movingPiece->getSymbol()) == 'P' &&
+        int movingValue = getPieceValue(movingSymbol);
+
+        // check for en passant capture
+        if (movingSymbol == 'P' &&
             move.startX != move.endX &&
             capturedPiece == nullptr &&
-            move.endX == sboard.getEpX() &&
-            move.endY == sboard.getEpY()) {
-            
-            capturedPiece = sboard.getTile(move.endX, move.startY).getPiece();
+            move.endX == board.getEpX() &&
+            move.endY == board.getEpY()) {
+
+            capturedPiece = board.getTile(move.endX, move.startY).getPiece();
         }
 
-        //Check if it's a capture, if so, assign the number of points as the value of the piece it's capturing
+        // award points for capturing a piece
         if (capturedPiece != nullptr && capturedPiece->getColour() != white) {
-            char symbol = toupper(capturedPiece->getSymbol());
-            score += getPieceValue(symbol);
+            score += getPieceValue(capturedPiece->getSymbol());
         }
 
-        // Check if the move is a check, if so assign it +5 points
-        if (sboard.givesCheck(move, white)) {
-            score+= 5;
-        }
-
-        moveScores.push_back(score);
-    }
-
-    int bestIndex = 0;
-
-    for (int i = 1; i < moveScores.size(); ++i) {
-        if (moveScores[i] > moveScores[bestIndex]) {
-            bestIndex = i;
-        }
-    }
-
-    return rankedMoves[bestIndex];
-}
-
-Move bestBalancedMove(const Board &board, const std::vector<Move> &moves, bool white) {
-    // Check if empty
-    if (moves.empty()) {
-    return Move{};
-    }
-
-    vector<Move> rankedMoves = moves;
-    vector<int> moveScores;
-    moveScores.reserve(rankedMoves.size());
-
-    vector<pair<int, int>> attackedPieces;
-
-    for (int y = 0; y < 8; ++y) {
-        for (int x = 0; x < 8; ++x) {
-            Piece* piece = board.getTile(x, y).getPiece();
-
-            if (piece != nullptr && piece->getColour() == white &&
-                board.isAttacked(x, y, !white)) {
-
-                attackedPieces.push_back({x, y});
-            }
-        }
-    }
-
-    for (const Move& move : rankedMoves) {
-        // Offensive scoring
         Board sboard = board;
-        int score = 0;
-        Piece* capturedPiece = sboard.getTile(move.endX, move.endY).getPiece();
 
-        // Handle en passant
-        Piece* movingPiece = sboard.getTile(move.startX, move.startY).getPiece();
-        if (movingPiece == nullptr) {
-            continue;
-        }
-
-        char movingSymbol = toupper(movingPiece->getSymbol());
-        if (toupper(movingPiece->getSymbol()) == 'P' &&
-            move.startX != move.endX &&
-            capturedPiece == nullptr &&
-            move.endX == sboard.getEpX() &&
-            move.endY == sboard.getEpY()) {
-            
-            capturedPiece = sboard.getTile(move.endX, move.startY).getPiece();
-        }
-
-        //Check if it's a capture, if so, assign the number of points as the value of the piece it's capturing
-        if (capturedPiece != nullptr && capturedPiece->getColour() != white) {
-            char symbol = toupper(capturedPiece->getSymbol());
-            score += getPieceValue(symbol);
-        }
-
-        // Check if the move is a check, if so assign it +5 points
+        // award points for giving check
         if (sboard.givesCheck(move, white)) {
-            score+= 5;
+            score += 5;
         }
 
-        // Defensive scoring
+        // additional scoring for balanced play
+        if (balanced) {
+            // reward moving a piece out of danger
+            if (board.isAttacked(move.startX, move.startY, !white)) {
+                score += movingValue / 5.0;
+            }
 
-        // bonus points moving a piece out of danger
-        for (const auto& pos : attackedPieces) {
-            if (move.startX == pos.first && move.startY == pos.second) {
-                Piece* piece = board.getTile(pos.first, pos.second).getPiece();
-                score += getPieceValue(toupper(piece->getSymbol()))/5;
-                // 0.2 points for a pawn, 0.6 for a knight or a bishop, 1 for a rook and 1.8 for a queen
+            // make the move on the copied board
+            sboard.movePiece(move, white);
+
+            // penalize moving to an attacked square
+            if (sboard.isAttacked(move.endX, move.endY, !white)) {
+                score -= movingValue / 5.0;
+            }
+
+            // reward castling
+            if (movingSymbol == 'K' &&
+                abs(move.endX - move.startX) == 2) {
+                score += 2;
             }
         }
 
-        sboard.movePiece(move, white);
-        // deduct points for moving a piece to an attacked square
-        if (sboard.isAttacked(move.endX, move.endY, !white)) {
-            score -= getPieceValue(toupper(movingPiece->getSymbol())) / 5;
-            // Again, 0.2 points for a pawn, 0.6 for a knight or a bishop, 1 for a rook and 1.8 for a queen
-
-        }
-
-        // small bonus for castling
-        if (movingSymbol == 'K' &&abs(move.endX - move.startX) == 2) {
-            score += 2;
-        }
-
-        moveScores.push_back(score);
-    }
-
-    int bestIndex = 0;
-
-    for (int i = 1; i < moveScores.size(); ++i) {
-        if (moveScores[i] > moveScores[bestIndex]) {
-            bestIndex = i;
+        // remember the highest-scoring move
+        if (firstMove || score > bestScore) {
+            bestScore = score;
+            bestMove = move;
+            firstMove = false;
         }
     }
 
-    return rankedMoves[bestIndex];
+    return bestMove;
 }
 
+Move bestAttackMove(const Board& board, const vector<Move>& moves, bool white) {
+    return bestScoredMove(board, moves, white, false);
+}
+
+Move bestBalancedMove(const Board& board, const vector<Move>& moves, bool white) {
+    return bestScoredMove(board, moves, white, true);
+}
 
 Move levelOneMove(Board &board, bool white){
     vector<Move> legalMoves = board.getLegalMoves(white);
@@ -206,11 +120,6 @@ Move levelOneMove(Board &board, bool white){
     uniform_int_distribution<size_t> dist(0, legalMoves.size() - 1);
 
     Move randomMove = legalMoves[dist(gen)];
-
-    // if (randomMove == nullptr){
-    //     return nullptr;
-    //     // not sure about if this is the right return
-    // }
 
     return randomMove;
 

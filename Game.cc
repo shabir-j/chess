@@ -10,6 +10,9 @@ Game::Game() {
 Board& Game::getBoard() {
     return board;
 }
+const Board& Game::getBoard() const {
+    return board;
+}
 
 bool Game::isActive() const {
     return active;
@@ -155,8 +158,6 @@ bool Game::makeMove(const Move& move) {
     afterMove();
     return true;
 }
-
-// computer moves will be added later
 
 bool Game::moveComputer() {
     if (!active) {

@@ -25,6 +25,7 @@ public:
     Game();
 
     Board &getBoard();
+    const Board& getBoard() const;
 
     bool isActive() const;
     bool isWhiteTurn() const;
