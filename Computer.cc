@@ -35,4 +35,5 @@ Move Computer::chooseMove(Board &board) {
     else if (level == 4){
         nextMove = levelFourMove(board, white);
     }
+    return nextMove;
 }

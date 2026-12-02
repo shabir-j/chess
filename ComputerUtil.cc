@@ -117,7 +117,7 @@ Move bestSearchMove(const Board &board, const std::vector<Move> &moves, bool whi
         return Move{};
     }
 
-    const int DEPTH = 3; // How many moves ahead (bot, opp, bot)
+    const int DEPTH = 4; // How many moves ahead (bot, opp, bot, opp)
 
     double alpha = -numeric_limits<double>::infinity();
     double beta = numeric_limits<double>::infinity();
@@ -176,58 +176,14 @@ Move bestScoredMove(const Board& board, const vector<Move>& moves, bool white, b
             capturedPiece = board.getTile(move.endX, move.startY).getPiece();
         }
 
-        //Check if it's a capture, if so, assign the number of points as the value of the piece it's capturing
+        // award points for capturing a piece
         if (capturedPiece != nullptr && capturedPiece->getColour() != white) {
             score += getPieceValue(capturedPiece->getSymbol());
         }
 
-        // Check if the move is a check, if so assign it +5 points
-        if (sboard.givesCheck(move, white)) {
-            score+= 5;
-        }
-
-        moveScores.push_back(score);
-    }
-
-    int bestIndex = 0;
-
-    for (int i = 1; i < moveScores.size(); i++) {
-        if (moveScores[i] > moveScores[bestIndex]) {
-            bestIndex = i;
-        }
-    }
-
-    return rankedMoves[bestIndex];
-}
-
-Move bestBalancedMove(const Board &board, const std::vector<Move> &moves, bool white) {
-    // Check if empty
-    if (moves.empty()) {
-    return Move{};
-    }
-
-    vector<Move> rankedMoves = moves;
-    vector<int> moveScores;
-    moveScores.reserve(rankedMoves.size());
-
-    vector<pair<int, int>> attackedPieces;
-
-    for (int y = 0; y < 8; y++) {
-        for (int x = 0; x < 8; x++) {
-            Piece* piece = board.getTile(x, y).getPiece();
-
-            if (piece != nullptr && piece->getColour() == white &&
-                board.isAttacked(x, y, !white)) {
-
-                attackedPieces.push_back({x, y});
-            }
-        }
-    }
-
-    for (const Move& move : rankedMoves) {
-        // Offensive scoring
         Board sboard = board;
 
+        // award points for giving check
         if (sboard.givesCheck(move, white)) {
             score += 5;
         }

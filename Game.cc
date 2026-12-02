@@ -76,11 +76,11 @@ bool Game::start(const string& whiteType, const string& blackType) {
     }
 
     // check player types
-    if (whiteType != "human" && whiteType != "computer1" && whiteType != "computer2" && whiteType != "computer3") {
+    if (whiteType != "human" && whiteType != "computer1" && whiteType != "computer2" && whiteType != "computer3" && whiteType != "computer4") {
         return false;
     }
 
-    if (blackType != "human" && blackType != "computer1" && blackType != "computer2" && blackType != "computer3") {
+    if (blackType != "human" && blackType != "computer1" && blackType != "computer2" && blackType != "computer3" && blackType != "computer4") {
         return false;
     }
 

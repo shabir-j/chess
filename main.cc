@@ -177,7 +177,6 @@ void moveCommand(Game &game, istringstream &iss){
 
 int main(){
     Game game;
-    bool awaitingGameSetupStart = false;
     string inputLine;
 
     while(getline(cin, inputLine)) {
@@ -200,7 +199,6 @@ int main(){
                 cout << "Game failed to start! \n";
                 continue;
             }
-            awaitingGameSetupStart = false;
             // Output Board after initial Game Creation
             cout << game.getBoard();
             // Output the current game status (ScoreBoard, whether a checkmate, stalemate has occurred, etc.)
@@ -231,7 +229,6 @@ int main(){
                 cout << "Setup Failed! Another game is still active! \n";
                 continue;
             }
-            awaitingGameSetupStart = gameSetup(game);
         }
         else {
             cout << "Invalid Command: " << command << "\n";
