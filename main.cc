@@ -229,6 +229,7 @@ int main(){
                 cout << "Setup Failed! Another game is still active! \n";
                 continue;
             }
+            gameSetup(game);
         }
         else {
             cout << "Invalid Command: " << command << "\n";
