@@ -28,7 +28,7 @@ bool parseSquare(const string &square, int &x, int &y){
     return true;
 }
 
-void gameSetup(Game &game){
+bool gameSetup(Game &game){
     game.beginSetup();
     cout << "Entering setup mode \n";
     cout << game.getBoard();
@@ -86,12 +86,15 @@ void gameSetup(Game &game){
             else {
                 cout << "Invalid player colour. Can only be white or black! \n";
             }
+            cout << "Current Turn: ";
+            cout << colour << "\n";
         }
         else if (oper == "done"){
             if (game.endSetup()){
                 cout << "Setup complete\n";
                 cout << game.getBoard();
-                return;
+                cout << "Run 'game <white-player> <black-player>' to start.\n";
+                return true;
             }
             cout << "Invalid board setup. Keep editing. \n";
         }
@@ -99,6 +102,7 @@ void gameSetup(Game &game){
             cout << "Invalid Setup Command: " << oper << "\n";
         }
     }
+    return false;
 }
 
 // Note: game parameter is constant as gameStatus should only be outputting
@@ -173,6 +177,7 @@ void moveCommand(Game &game, istringstream &iss){
 
 int main(){
     Game game;
+    bool awaitingGameSetupStart = false;
     string inputLine;
 
     while(getline(cin, inputLine)) {
@@ -195,6 +200,7 @@ int main(){
                 cout << "Game failed to start! \n";
                 continue;
             }
+            awaitingGameSetupStart = false;
             // Output Board after initial Game Creation
             cout << game.getBoard();
             // Output the current game status (ScoreBoard, whether a checkmate, stalemate has occurred, etc.)
@@ -225,7 +231,7 @@ int main(){
                 cout << "Setup Failed! Another game is still active! \n";
                 continue;
             }
-            gameSetup(game);
+            awaitingGameSetupStart = gameSetup(game);
         }
         else {
             cout << "Invalid Command: " << command << "\n";

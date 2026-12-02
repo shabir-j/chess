@@ -1,0 +1,10 @@
+setup
++ K f6
++ Q g6
++ k h8
+= white
+done
+game human human
+move g6 f7
+move g7 g8
+resign

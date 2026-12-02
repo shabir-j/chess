@@ -1,0 +1,20 @@
+setup
++ K e1
++ R a1
++ k e8
++ P d5
++ p c7
++ P a7
++ P h7
+= white
+done
+game human human
+move e1 c1
+move c7 c5
+move d5 c6
+undo
+move d5 c6
+move e8 e7
+move a7 a8
+move d8 e8
+move h7 h8 N
