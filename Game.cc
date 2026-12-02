@@ -110,7 +110,7 @@ bool Game::start(const string& whiteType, const string& blackType) {
 
     history.clear();
     active = true;
-
+    customSetup = false;
     checkmate = false;
     stalemate = false;
     resigned = false;
