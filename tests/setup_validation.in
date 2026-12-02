@@ -1,0 +1,14 @@
+setup
++ K e1
++ P a8
+done
+- a8
++ k e8
++ P a2
+= black
+done
+game human human
+move e8 e7
+resign
+game human human
+move e8 d8

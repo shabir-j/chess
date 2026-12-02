@@ -1,0 +1,14 @@
+setup
++ K e1
++ N b5
++ k e8
++ r a8
++ p d6
+= white
+done
+game computer1 computer3
+move
+move
+move
+move
+resign
